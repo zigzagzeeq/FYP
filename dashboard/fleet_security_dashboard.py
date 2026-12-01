@@ -6,6 +6,7 @@ import joblib
 import os
 import json
 import glob
+import re
 from river import forest
 from datetime import datetime
 
@@ -375,31 +376,38 @@ SCALER_PATH         = os.path.join(MODELS_DIR, 'scaler.pkl')
 IMPUTER_PATH        = os.path.join(MODELS_DIR, 'imputer.pkl')
 ONLINE_MODEL_PATH   = os.path.join(MODELS_DIR, 'online_model.pkl')
 FEATURE_COLS_PATH   = os.path.join(MODELS_DIR, 'feature_cols.json')
+THRESHOLD_PATH      = os.path.join(MODELS_DIR, 'threshold.json')
 FEEDBACK_LOG        = os.path.join(LOGS_DIR,   'feedback_log.csv')
 
 # ══════════════════════════════════════════════════════════════════════
 # PREPROCESSING PIPELINE FUNCTIONS
 # ══════════════════════════════════════════════════════════════════════
 
+def _vehicle_from_filename(filename, fallback_id):
+    """Work out (vehicle_id, month, day, how) from a file name.
+    Preferred format is Month_Day_Vehicle.json (e.g. 3_14_7.json). Any other
+    name is still accepted: the last number in the name is used as the vehicle
+    id, and if there is none the file gets its own vehicle id."""
+    stem  = os.path.splitext(filename)[0]
+    parts = stem.split("_")
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
+        return int(parts[2]), int(parts[0]), int(parts[1]), "standard"
+    nums = re.findall(r"\d+", stem)
+    if nums:
+        return int(nums[-1]), None, None, "last number in name"
+    return fallback_id, None, None, "assigned automatically"
+
+
 def parse_json_files(uploaded_files):
     """Step 1 — Load and flatten raw JSON telemetry files."""
     records_list = []
+    naming_notes = []
 
-    for uploaded_file in uploaded_files:
+    for file_idx, uploaded_file in enumerate(uploaded_files):
         filename = uploaded_file.name
-        parts    = os.path.splitext(filename)[0].split("_")
-
-        if len(parts) == 3:
-            try:
-                month      = int(parts[0])
-                day        = int(parts[1])
-                vehicle_id = int(parts[2])
-            except ValueError:
-                st.warning(f"⚠️ Skipping {filename} — unexpected filename format")
-                continue
-        else:
-            st.warning(f"⚠️ Skipping {filename} — expected Month_Day_Vehicle.json format")
-            continue
+        vehicle_id, month, day, how = _vehicle_from_filename(filename, 1000 + file_idx)
+        if how != "standard":
+            naming_notes.append(f"{filename} → vehicle {vehicle_id} ({how})")
 
         try:
             raw = json.load(uploaded_file)
@@ -423,10 +431,17 @@ def parse_json_files(uploaded_files):
                 df['file_day']    = day
                 df['source_file'] = filename
                 records_list.append(df)
+            else:
+                st.warning(f"⚠️ {filename} has no readable records. Expected a list of "
+                           "telemetry records (optionally nested in lists).")
 
         except Exception as e:
             st.warning(f"⚠️ Could not parse {filename}: {e}")
             continue
+
+    if naming_notes:
+        st.info("Some file names do not follow Month_Day_Vehicle.json, so vehicle ids were "
+                "worked out from the name: " + "; ".join(naming_notes))
 
     if not records_list:
         return None
@@ -624,6 +639,74 @@ def engineer_features(master_df):
     return pd.DataFrame(trip_features)
 
 
+
+# ══════════════════════════════════════════════════════════════════════
+# INPUT VALIDATION
+# The model was trained on the INNONICS telemetry schema. These checks turn
+# schema problems into clear messages instead of crashes or silent bad scores.
+# ══════════════════════════════════════════════════════════════════════
+REQUIRED_TELEMETRY_COLS = ['datetime', 'speed', 'mileage']
+OPTIONAL_TELEMETRY_COLS = {
+    'event_message': ("No event_message column: ignition events unavailable, so trips are "
+                      "segmented with the 30-minute time-gap fallback instead."),
+    'acc':           ("No acc (ignition state) column: idle time cannot be measured, "
+                      "so idle features will be 0."),
+    'fuel1_volume':  ("No fuel1_volume column: fuel features are unavailable, so fuel-theft "
+                      "detection is DISABLED for this upload. Fuel features are filled with "
+                      "training medians."),
+    'heading':       "No heading column: heading features will be 0.",
+}
+
+
+def validate_telemetry(raw_df):
+    """Validate raw telemetry. Returns (df, ok). Shows errors/warnings in the UI."""
+    missing_required = [c for c in REQUIRED_TELEMETRY_COLS if c not in raw_df.columns]
+    if missing_required:
+        st.error("This telemetry cannot be processed. Missing required column(s): "
+                 + ", ".join(f"`{c}`" for c in missing_required)
+                 + ". Columns found: " + ", ".join(f"`{c}`" for c in raw_df.columns))
+        st.caption("Required: datetime, speed (km/h), mileage (cumulative odometer, km). "
+                   "The model was trained on the INNONICS JSON telemetry format.")
+        return raw_df, False
+
+    df = raw_df.copy()
+    for col, message in OPTIONAL_TELEMETRY_COLS.items():
+        if col not in df.columns:
+            st.warning(message)
+            if col == 'event_message':
+                df[col] = ''
+            elif col == 'acc':
+                df[col] = np.nan
+            elif col == 'fuel1_volume':
+                df[col] = np.nan
+            elif col == 'heading':
+                df[col] = np.nan
+
+    speed_max = pd.to_numeric(df['speed'], errors='coerce').max()
+    if pd.notna(speed_max) and speed_max > 250:
+        st.warning(f"Maximum speed in this data is {speed_max:.0f}. The model expects km/h, "
+                   "so check the speed units before trusting the results.")
+    return df, True
+
+
+def validate_feature_csv(df):
+    """Validate a preprocessed trip-feature CSV. Returns ok flag."""
+    needed = [c for c in ['trip_id', 'vehicle_id', 'total_km'] if c not in df.columns]
+    if needed:
+        st.error("This CSV is not a trip-feature file. Missing column(s): "
+                 + ", ".join(f"`{c}`" for c in needed)
+                 + ". Upload trip_features_labelled.csv, or use Raw JSON telemetry.")
+        return False
+    if feature_cols is not None:
+        zero_filled = [c for c in feature_cols if c not in df.columns]
+        if zero_filled:
+            st.warning(f"{len(zero_filled)} model feature(s) are missing from this CSV and will be "
+                       "filled with 0, which can distort results: "
+                       + ", ".join(f"`{c}`" for c in zero_filled[:12])
+                       + (" ..." if len(zero_filled) > 12 else ""))
+    return True
+
+
 def run_full_pipeline(uploaded_files):
     """Runs all 4 preprocessing steps, returns feature dataframe."""
     with st.status("⚙️ Running preprocessing pipeline...", expanded=True) as status:
@@ -634,6 +717,10 @@ def run_full_pipeline(uploaded_files):
             st.error("❌ No valid records parsed. Check your JSON file format.")
             return None
         st.write(f"   ✅ {len(raw_df):,} raw records from {len(uploaded_files)} file(s)")
+
+        raw_df, schema_ok = validate_telemetry(raw_df)
+        if not schema_ok:
+            return None
 
         raw_df['speed'] = pd.to_numeric(raw_df['speed'], errors='coerce')
         moving = raw_df[raw_df['speed'] > 0]
@@ -661,9 +748,169 @@ def run_full_pipeline(uploaded_files):
             st.info("💡 Use the 🗂️ File Scanner tab to find files with real vehicle movement.")
             return None
 
+        # Keep a compact GPS point table so the route view can draw each trip.
+        # Only trips that made it into features_df are kept (parked stretches
+        # and one-record segments are dropped).
+        point_cols = [c for c in ['trip_id', 'datetime', 'latitude', 'longitude',
+                                  'speed', 'fuel1_volume', 'fuel_delta']
+                      if c in segmented_df.columns]
+        points = segmented_df[segmented_df['trip_id'].isin(features_df['trip_id'])][point_cols]
+        points = points.dropna(subset=['latitude', 'longitude'])
+        st.session_state['trip_points'] = points.reset_index(drop=True)
+        st.write(f"   🗺️ {len(points):,} GPS points kept for the route view")
+
         status.update(label="✅ Pipeline complete!", state="complete")
 
     return features_df
+
+
+# ══════════════════════════════════════════════════════════════════════
+# ROUTE VIEW (map of one trip from its own GPS points)
+# ══════════════════════════════════════════════════════════════════════
+FUEL_DROP_MARK_L  = 1.0   # a stationary fuel drop of at least this many litres gets a marker
+STOP_MIN_MINUTES  = 3     # stationary stretches at least this long get a marker
+
+
+def route_view_data(pts):
+    """Turn one trip's GPS points into the pieces the map draws.
+       Returns None when there are fewer than 2 usable points."""
+    p = pts.copy()
+    p['latitude']  = pd.to_numeric(p['latitude'],  errors='coerce')
+    p['longitude'] = pd.to_numeric(p['longitude'], errors='coerce')
+    p = p.dropna(subset=['latitude', 'longitude'])
+    # Drop invalid fixes: 0,0 (no GPS lock) and out-of-range values
+    p = p[(p['latitude'].abs() > 1e-6) & (p['longitude'].abs() > 1e-6)
+          & p['latitude'].between(-90, 90) & p['longitude'].between(-180, 180)]
+    if len(p) < 2:
+        return None
+
+    p['datetime'] = pd.to_datetime(p['datetime'], errors='coerce')
+    p = p.sort_values('datetime').reset_index(drop=True)
+    p['speed'] = pd.to_numeric(p['speed'], errors='coerce').fillna(0)
+    if 'fuel_delta' in p.columns:
+        p['fuel_delta'] = pd.to_numeric(p['fuel_delta'], errors='coerce').fillna(0)
+    else:
+        p['fuel_delta'] = 0.0
+
+    # Route line, one short segment per pair of points, coloured by speed
+    def seg_colour(v):
+        if v <= 0:    return [135, 147, 160]   # stationary: grey
+        if v <= 80:   return [15, 110, 120]    # normal: teal
+        if v <= 100:  return [201, 122, 10]    # fast: amber
+        return [163, 46, 46]                   # very fast: red
+    seg = pd.DataFrame({
+        'lon0': p['longitude'].values[:-1], 'lat0': p['latitude'].values[:-1],
+        'lon1': p['longitude'].values[1:],  'lat1': p['latitude'].values[1:],
+        'speed': p['speed'].values[1:],
+    })
+    seg['color'] = seg['speed'].map(seg_colour)
+    seg['label'] = seg['speed'].map(lambda v: f"{v:.0f} km/h")
+
+    # Stops: runs of consecutive stationary records lasting long enough
+    stationary = p['speed'] == 0
+    run_id = (stationary != stationary.shift()).cumsum()
+    stop_rows = []
+    for _, run in p[stationary].groupby(run_id[stationary]):
+        minutes = (run['datetime'].iloc[-1] - run['datetime'].iloc[0]).total_seconds() / 60
+        if minutes >= STOP_MIN_MINUTES:
+            stop_rows.append({
+                'lon': run['longitude'].mean(), 'lat': run['latitude'].mean(),
+                'label': f"Stopped {minutes:.0f} min",
+                'color': [201, 122, 10], 'radius': 40,
+            })
+    stops = pd.DataFrame(stop_rows, columns=['lon', 'lat', 'label', 'color', 'radius'])
+
+    # Fuel-drop points: fuel falls by a noticeable amount while the vehicle is stationary
+    drops = p[(p['speed'] == 0) & (p['fuel_delta'] <= -FUEL_DROP_MARK_L)]
+    fuel = pd.DataFrame({
+        'lon': drops['longitude'].values, 'lat': drops['latitude'].values,
+        'label': [f"Fuel drop {-d:.1f} L while stationary" for d in drops['fuel_delta']],
+        'color': [[163, 46, 46]] * len(drops),
+        'radius': [min(300, 40 + 8 * -d) for d in drops['fuel_delta']],
+    })
+
+    start = pd.DataFrame([{'lon': p['longitude'].iloc[0], 'lat': p['latitude'].iloc[0],
+                           'label': f"Start {p['datetime'].iloc[0]:%H:%M}",
+                           'color': [14, 124, 102], 'radius': 60}])
+    end   = pd.DataFrame([{'lon': p['longitude'].iloc[-1], 'lat': p['latitude'].iloc[-1],
+                           'label': f"End {p['datetime'].iloc[-1]:%H:%M}",
+                           'color': [30, 30, 30], 'radius': 60}])
+
+    # Map framing
+    lat_span = p['latitude'].max()  - p['latitude'].min()
+    lon_span = p['longitude'].max() - p['longitude'].min()
+    span = max(lat_span, lon_span, 1e-4)
+    zoom = float(np.clip(np.log2(360 / span) - 1.0, 3, 16))
+
+    return {
+        'segments': seg, 'stops': stops, 'fuel': fuel, 'start': start, 'end': end,
+        'center_lat': float((p['latitude'].max() + p['latitude'].min()) / 2),
+        'center_lon': float((p['longitude'].max() + p['longitude'].min()) / 2),
+        'zoom': zoom, 'n_points': len(p),
+    }
+
+
+def render_route_view(trip_id):
+    """Draw the selected trip on a real map. Shows a short note instead if no GPS data."""
+    points = st.session_state.get('trip_points')
+    if points is None:
+        st.info("The route map needs GPS points, which are only kept when you upload the raw "
+                "JSON files. It is not available in preprocessed CSV mode.")
+        return
+
+    pts = points[points['trip_id'] == trip_id]
+    data = route_view_data(pts) if len(pts) else None
+    if data is None:
+        st.info("This trip has no usable GPS points, so no route can be drawn.")
+        return
+
+    try:
+        import pydeck as pdk
+    except ImportError:
+        st.warning("pydeck is not installed, so a basic map is shown instead.")
+        st.map(pd.DataFrame({'lat': data['segments']['lat0'], 'lon': data['segments']['lon0']}))
+        return
+
+    def dots(df):
+        return pdk.Layer(
+            "ScatterplotLayer", data=df,
+            get_position='[lon, lat]', get_fill_color='color', get_radius='radius',
+            radius_min_pixels=7, radius_max_pixels=22,
+            stroked=True, get_line_color=[255, 255, 255], line_width_min_pixels=2,
+            pickable=True,
+        )
+
+    layers = [pdk.Layer(
+        "LineLayer", data=data['segments'],
+        get_source_position='[lon0, lat0]', get_target_position='[lon1, lat1]',
+        get_color='color', get_width=4, width_min_pixels=3, pickable=True,
+    )]
+    if len(data['stops']): layers.append(dots(data['stops']))
+    if len(data['fuel']):  layers.append(dots(data['fuel']))
+    layers.append(dots(data['start']))
+    layers.append(dots(data['end']))
+
+    dark = st.session_state.get('dark_mode', True)
+    st.pydeck_chart(
+        pdk.Deck(
+            layers=layers,
+            initial_view_state=pdk.ViewState(
+                latitude=data['center_lat'], longitude=data['center_lon'],
+                zoom=data['zoom'], pitch=0),
+            map_provider="carto",
+            map_style="dark" if dark else "light",
+            tooltip={"text": "{label}"},
+        ),
+        use_container_width=True,
+    )
+    st.caption(
+        f"Route of {trip_id}: {data['n_points']:,} GPS points, "
+        f"{len(data['stops'])} stop(s) of {STOP_MIN_MINUTES}+ min, "
+        f"{len(data['fuel'])} stationary fuel drop(s) of {FUEL_DROP_MARK_L:g} L or more. "
+        "Line colour: grey stationary, teal up to 80 km/h, amber 80 to 100, red above 100. "
+        "Green dot is the start, black the end, amber a stop, red a fuel drop. "
+        "Map tiles need an internet connection."
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -712,6 +959,30 @@ if os.path.exists(FEATURE_COLS_PATH):
         feature_cols = json.load(f)
 else:
     feature_cols = None
+
+# Decision threshold tuned for >=90% precision (saved by the training notebook)
+DEFAULT_THRESHOLD = 0.50
+threshold_from_file = False
+decision_threshold  = DEFAULT_THRESHOLD
+if os.path.exists(THRESHOLD_PATH):
+    try:
+        with open(THRESHOLD_PATH, 'r') as f:
+            decision_threshold = float(json.load(f)['threshold'])
+        threshold_from_file = True
+    except Exception:
+        decision_threshold = DEFAULT_THRESHOLD
+
+if model_ready:
+    if threshold_from_file:
+        st.sidebar.markdown(
+            '<div class="pill ok">Decision threshold<br>'
+            f'<span class="mono">{decision_threshold:.4f} (tuned for 90% precision)</span></div>',
+            unsafe_allow_html=True)
+    else:
+        st.sidebar.markdown(
+            '<div class="pill warn">Tuned threshold not found<br>'
+            f'<span class="mono">using default {DEFAULT_THRESHOLD:.2f} · re-run training notebook</span></div>',
+            unsafe_allow_html=True)
 
 # Show active paths in sidebar (helps debug)
 with st.sidebar.expander("File locations"):
@@ -780,11 +1051,14 @@ with tab1:
         )
 
         if uploaded_csv:
-            features_df = pd.read_csv(uploaded_csv)
-            st.session_state['features_df'] = features_df
-            st.session_state.pop('audit_results', None)
-            st.session_state.pop('reviewed_trips', None)
-            st.caption(f"{len(features_df)} trips loaded.")
+            csv_df = pd.read_csv(uploaded_csv)
+            if validate_feature_csv(csv_df):
+                features_df = csv_df
+                st.session_state['features_df'] = features_df
+                st.session_state.pop('trip_points', None)   # CSV mode has no GPS points
+                st.session_state.pop('audit_results', None)
+                st.session_state.pop('reviewed_trips', None)
+                st.caption(f"{len(features_df)} trips loaded.")
         else:
             section("No telemetry loaded",
                     "Upload trip_features_labelled.csv from your data/processed folder.")
@@ -812,6 +1086,13 @@ with tab1:
         else:
             if st.button("Run security audit", type="primary"):
                 with st.spinner("Scoring trips..."):
+                    # Parked stretches are not trips and were never in the training data
+                    parked_mask = features_df['trip_id'].astype(str).str.endswith('_PARKED')
+                    n_parked = int(parked_mask.sum())
+                    # Keep them for display only (shown as "Parked", never scored)
+                    st.session_state['parked_df'] = features_df[parked_mask].reset_index(drop=True)
+                    features_df = features_df[~parked_mask].reset_index(drop=True)
+                    st.session_state['parked_excluded'] = n_parked
                     drop_cols = [
                         'trip_id', 'vehicle_id', 'start_time', 'end_time',
                         'is_anomaly', 'anomaly_score',
@@ -833,9 +1114,25 @@ with tab1:
                     X_new = X_new[feature_cols]  # enforce exact column order
                     X_imputed = imputer.transform(X_new)
                     X_scaled  = scaler.transform(X_imputed)
-                    preds     = model.predict(X_scaled)
+                    proba     = model.predict_proba(X_scaled)[:, 1]
+                    preds     = (proba >= decision_threshold).astype(int)
 
-                    features_df['Detection'] = preds
+                    features_df['Confidence'] = np.round(proba * 100, 1)
+                    features_df['Detection']  = preds
+
+                    # Online (River) model's opinion, shown alongside the ensemble.
+                    # It learns from operator verdicts, so this column changes as you review.
+                    online_scores = [np.nan] * len(features_df)
+                    if online_model is not None and feature_cols is not None:
+                        try:
+                            xs = features_df.reindex(columns=feature_cols).fillna(0)
+                            online_scores = [
+                                round(100 * online_model.predict_proba_one(r).get(1, 0.0), 1)
+                                for r in xs.to_dict('records')
+                            ]
+                        except Exception:
+                            online_scores = [np.nan] * len(features_df)
+                    features_df['Online model (%)'] = online_scores
                     st.session_state['audit_results'] = features_df
 
     # ── Results Table ─────────────────────────────────────────────────
@@ -874,9 +1171,16 @@ with tab1:
                 unsafe_allow_html=True)
 
         section("All trips", "Flagged trips are listed first.")
+        _parked = st.session_state.get('parked_excluded', 0)
+        if _parked:
+            st.caption(f"{_parked} parked stretch(es) are listed as 'Parked'. They are not trips, "
+                       "so they are not scored and are not counted in the flag rate.")
+        st.caption("Status uses the batch ensemble at the tuned threshold. The online model score "
+                   "is a second opinion that updates as you record verdicts; it does not change the status.")
 
         display_cols = ['trip_id', 'vehicle_id', 'start_time',
-                        'total_km', 'speed_max', 'suspicious_fuel_drop_L', 'Detection']
+                        'total_km', 'speed_max', 'suspicious_fuel_drop_L',
+                        'Confidence', 'Online model (%)', 'Detection']
         disp = res_df[[c for c in display_cols if c in res_df.columns]].copy()
         disp = disp.sort_values('Detection', ascending=False)
         disp['Detection'] = disp['Detection'].map({0: "Cleared", 1: "Flagged"})
@@ -886,6 +1190,16 @@ with tab1:
                        else "Dismissed") if r['trip_id'] in reviewed else r['Detection'],
             axis=1
         )
+        # Parked stretches: shown at the bottom, unscored
+        parked_df = st.session_state.get('parked_df')
+        if parked_df is not None and len(parked_df) > 0:
+            pk = parked_df[[c for c in display_cols
+                            if c in parked_df.columns and c not in ('Confidence', 'Online model (%)', 'Detection')]].copy()
+            pk['Confidence'] = np.nan
+            pk['Online model (%)'] = np.nan
+            pk['Detection'] = "Parked"
+            disp = pd.concat([disp, pk], ignore_index=True)
+
         disp = disp.rename(columns={
             'trip_id':                'Trip',
             'vehicle_id':             'Vehicle',
@@ -893,6 +1207,8 @@ with tab1:
             'total_km':               'Distance (km)',
             'speed_max':              'Peak speed (km/h)',
             'suspicious_fuel_drop_L': 'Stationary fuel drop (L)',
+            'Confidence':             'Anomaly confidence (%)',
+            'Online model (%)':       'Online model score (%)',
             'Detection':              'Status',
         })
 
@@ -902,6 +1218,7 @@ with tab1:
                 'Confirmed': '#A32E2E',
                 'Dismissed': '#0E7C66',
                 'Cleared':   '#0E7C66',
+                'Parked':    '#7A8794',
             }
             return [f'color: {colors.get(v, "inherit")}; font-weight: 600'
                     if v in ('Flagged', 'Confirmed') else f'color: {colors.get(v, "inherit")}'
@@ -935,6 +1252,8 @@ with tab1:
                  "outside operating hours" if (start_hr < 6 or start_hr >= 22) else "within operating hours",
                  "flag" if (start_hr < 6 or start_hr >= 22) else ""),
             ])
+
+            render_route_view(selected_trip)
 
             action = st.radio(
                 "Verdict",

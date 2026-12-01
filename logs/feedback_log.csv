@@ -1,2 +1,3 @@
 timestamp,trip_id,vehicle_id,decision,true_label,fuel_drop,speed_max
 2026-09-15 17:17:00,V4_T0015,4,Confirmed incident,1,0.0,0.0
+2026-11-15 02:33:18,V8_PARKED,8,Confirmed incident,1,1.72,88.8

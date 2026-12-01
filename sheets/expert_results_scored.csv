@@ -1,0 +1,51 @@
+Trip,trip_id,vehicle_id,system_flagged,proba,source,group,rule_label,Verdict,Type / reason,Notes
+T01,V9_T0165,9,1,0.9997219372819242,flagged,night / early morning,1,Real incident,Harsh driving / excessive speed,58% of the trip was above 80 km/h; investigate against the vehicle's route and applicable speed limits.
+T02,V4_T0039,4,1,0.9522294688080056,flagged,high fuel use,0,Normal operation,Routine trip,"Distance, duration, speed and fuel use appear broadly plausible."
+T03,V1_T0140,1,1,0.9987482004424856,flagged,high fuel use,1,Normal operation,Routine long-distance trip,Long trip with a moderate average speed and no notable high-speed exposure.
+T04,V5_T0215,5,0,0.0055440830751992,unflagged (random),,0,Normal operation,Short local trip,Short distance and low speed are plausible.
+T05,V5_T0099,5,1,0.9998049584535028,flagged,long trip,1,Normal operation,Possible refuelling / fuel-sensor fluctuation,Large negative fuel change suggests fuel level increased; this does not by itself indicate theft.
+T06,V0_T0413,0,0,0.0363908749407059,unflagged (random),,0,Normal operation,Short local trip,Short low-speed movement; negative fuel change may reflect measurement noise.
+T07,V6_T0026,6,1,0.9971709033156048,flagged,high speed,1,Normal operation,Possible refuelling / fuel-sensor fluctuation,Large negative fuel change indicates an apparent fuel-level increase; verify against refuelling records if needed.
+T08,V1_T0124,1,1,0.9994955025490222,flagged,high fuel use,1,Normal operation,Routine long-distance trip,Long trip with moderate average speed and plausible fuel use.
+T09,V0_T0383,0,1,0.851387312503687,flagged,long trip,1,Normal operation,Idling / low-speed operational movement,Very little distance over a long recorded duration; could involve prolonged stops or yard operation.
+T10,V7_T0049,7,1,0.9990257530515404,flagged,other,1,Normal operation,Routine short trip,Low-speed trip with plausible distance and fuel use.
+T11,V5_T0135,5,1,0.9999418037142106,flagged,long trip,1,Normal operation,Idling / low-speed operational movement,Very little distance over a long duration; likely prolonged stops or stationary operation.
+T12,V5_T0233,5,1,0.9952276118085416,flagged,other,1,Normal operation,Routine short trip,"Distance, duration and fuel use appear plausible."
+T13,V4_T0051,4,1,0.9998272166278626,flagged,night / early morning,1,Normal operation,Routine trip,Overnight timing alone is insufficient to indicate unauthorised use; other metrics are plausible.
+T14,V9_T0124,9,1,0.9996227511470102,flagged,night / early morning,1,Not sure,Fuel anomaly / possible sensor error,217.3 L over 5.6 km is implausible as trip consumption; check fuel sensor and refuelling records before treating as theft.
+T15,V9_T0055,9,1,0.9628507360603338,flagged,night / early morning,1,Real incident,Harsh driving / excessive speed,Average speed is 74 km/h and 73% of the trip was above 80 km/h; investigate route and speed limits. Negative fuel change may also reflect refuelling or sensor error.
+T16,V9_T0097,9,1,0.9935778322872416,flagged,high speed,1,Normal operation,Routine trip,Metrics are broadly plausible; limited time above 80 km/h.
+T17,V1_T0121,1,0,0.680869174160237,unflagged (near miss),,0,Normal operation,Routine short trip,Metrics are plausible for a short trip.
+T18,V0_T0335,0,0,0.1912501035242546,unflagged (random),,0,Normal operation,Routine short trip,Metrics are plausible for a short trip.
+T19,V0_T0073,0,0,0.0080085761236319,unflagged (random),,0,Normal operation,Routine short trip,Metrics are plausible for a short trip.
+T20,V9_T0054,9,1,0.9995953145134484,flagged,high fuel use,1,Real incident,Harsh driving / excessive speed,300.1 km trip with 74 km/h average speed and 56% of time above 80 km/h; investigate against route and speed limits.
+T21,V0_T0013,0,1,0.9084630869271442,flagged,other,1,Normal operation,Routine short trip,Metrics are plausible.
+T22,V7_T0093,7,1,0.9987598056127742,flagged,high speed,1,Normal operation,Possible refuelling / fuel-sensor fluctuation,Large negative fuel change indicates an apparent fuel-level increase; check refuelling records if relevant.
+T23,V1_T0162,1,1,0.9631875044061378,flagged,other,1,Normal operation,Short local trip,Very short low-speed trip; metrics are plausible.
+T24,V7_T0039,7,1,0.975309954471972,flagged,other,1,Normal operation,Routine short trip,Metrics are plausible.
+T25,V1_T0167,1,1,0.9989384947939648,flagged,high speed,1,Normal operation,Routine long-distance trip,Long trip with moderate average speed and plausible fuel use.
+T26,V9_T0236,9,1,0.9997333086955538,flagged,high fuel use,1,Not sure,Fuel anomaly / possible sensor error,71.9 L over 25.8 km is unusually high; verify fuel readings and refuelling records before concluding fuel misuse.
+T27,V3_T0022,3,0,0.6468313904569178,unflagged (near miss),,1,Normal operation,Routine trip,Metrics are broadly plausible.
+T28,V1_T0166,1,1,0.9995369578752348,flagged,long trip,1,Normal operation,Long-duration / low-speed operation,73.1 km over nearly 11 hours may include extended stops or low-speed work; no clear incident evidence.
+T29,V8_T0032,8,1,0.9960482811920488,flagged,night / early morning,1,Not sure,Unusual long-duration trip,746.4 km over nearly 21 hours is substantial; confirm itinerary and driver/vehicle assignment. Fuel reading of 0 L may be missing or unreliable.
+T30,V9_T0075,9,1,0.9957072450246208,flagged,high fuel use,1,Not sure,Possible high-speed driving,"32% of the trip was above 80 km/h; without route or speed-limit context, this cannot be judged reliably."
+T31,V6_T0323,6,1,0.9982139350222604,flagged,other,1,Normal operation,Idling / low-speed operational movement,Very little distance over about two hours; could involve prolonged stops or yard operation.
+T32,V1_T0117,1,1,0.9967749193555612,flagged,high speed,1,Normal operation,Routine long-distance trip,Long trip with moderate average speed; no strong incident indicator in the available metrics.
+T33,V4_T0052,4,1,0.9993200130967576,flagged,high speed,1,Normal operation,Routine trip,Metrics are broadly plausible.
+T34,V1_T0116,1,1,0.9288551440948124,flagged,high speed,1,Not sure,Fuel anomaly / possible sensor error,Negative fuel change of 48.3 L suggests an apparent fuel-level increase during the trip; verify refuelling or sensor data.
+T35,V7_T0073,7,1,0.999600447993527,flagged,high speed,1,Normal operation,Routine long-distance trip,Long trip with moderate average speed and low time above 80 km/h.
+T36,V5_T0216,5,1,0.9997431128180604,flagged,long trip,1,Normal operation,Long-duration / low-speed operation,Long duration with moderate distance and low average speed; may include stops or operational work.
+T37,V0_T0188,0,0,0.6707763491273868,unflagged (near miss),,1,Normal operation,Routine short trip,Metrics are plausible.
+T38,V7_T0109,7,1,0.9847879422422128,flagged,high fuel use,1,Not sure,Fuel anomaly / possible sensor error,"79.4 L over 263.8 km is high relative to the other trips; check vehicle type, load, route and fuel readings."
+T39,V8_T0043,8,1,0.9990741319073128,flagged,night / early morning,1,Normal operation,Routine long-distance trip,Long trip with moderate average speed; small negative fuel change is likely measurement variation.
+T40,V0_T0229,0,0,0.6811462215427967,unflagged (near miss),,1,Normal operation,Routine short trip,Metrics are plausible.
+T41,V5_T0229,5,1,0.998306920447741,flagged,high fuel use,1,Not sure,Fuel anomaly / possible sensor error,17.7 L over 12 km is unusually high; verify fuel readings and refuelling records.
+T42,V1_T0161,1,1,0.9996637962203584,flagged,long trip,1,Normal operation,Long-duration / low-speed operation,Long duration with moderate distance and low average speed; could include extended stops or work activity.
+T43,V5_T0117,5,1,0.9998421621483636,flagged,night / early morning,1,Normal operation,Idling / low-speed operational movement,Very little distance over about two hours; may reflect stationary operation or short repositioning.
+T44,V0_T0029,0,0,0.0066808074410114,unflagged (random),,0,Normal operation,Routine short trip,Metrics are plausible.
+T45,V5_T0217,5,1,0.9991495139193602,flagged,high fuel use,1,Not sure,Fuel anomaly / possible sensor error,13.4 L over 1.8 km is implausibly high as trip consumption; check sensor data and refuelling records.
+T46,V5_T0234,5,1,0.999741317665892,flagged,long trip,1,Normal operation,Long-duration / low-speed operation,Long trip with moderate distance and low average speed; no clear incident indicator.
+T47,V8_T0052,8,0,0.6753003895408894,unflagged (near miss),,0,Normal operation,Routine trip,Small negative fuel change is likely measurement variation; other metrics are plausible.
+T48,V9_T0141,9,1,0.9153791111266332,flagged,other,1,Normal operation,Short local trip,Very short low-speed movement; metrics are plausible.
+T49,V8_T0031,8,1,0.993944300201824,flagged,night / early morning,1,Normal operation,Routine long-distance trip,Long trip with moderate average speed; overnight timing alone does not establish an incident.
+T50,V6_T0585,6,1,0.9996222738471532,flagged,other,1,Normal operation,Low-speed operational movement,"Low average speed over a short distance may reflect congestion, stops or site operation."
