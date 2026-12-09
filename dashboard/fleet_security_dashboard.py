@@ -25,49 +25,49 @@ st.set_page_config(
 # Light and dark share the same structure — only the token values differ.
 # ══════════════════════════════════════════════════════════════════════
 LIGHT_TOKENS = {
-    "bg":           "#F3F5F7",
+    "bg":           "#F5F6FA",
     "surface":      "#FFFFFF",
-    "steel-100":    "#E6EAEE",
-    "steel-200":    "#D2D9E0",
-    "steel-400":    "#8C9AA6",
-    "ink":          "#1B2A33",
-    "ink-soft":     "#55646F",
-    "navy":         "#14506B",
-    "navy-hover":   "#0E3D53",
+    "steel-100":    "#EEF1F6",
+    "steel-200":    "#E1E6EE",
+    "steel-400":    "#8A94A6",
+    "ink":          "#111827",
+    "ink-soft":     "#5B6577",
+    "navy":         "#3558E8",
+    "navy-hover":   "#2745C4",
     "navy-on":      "#FFFFFF",
-    "amber":        "#C97A0A",
-    "amber-bg":     "#FDF4E3",
-    "amber-text":   "#7A4A05",
-    "teal":         "#0E7C66",
-    "teal-bg":      "#E8F4F1",
-    "teal-text":    "#0B5F4E",
-    "red":          "#A32E2E",
-    "red-bg":       "#FBEDED",
-    "red-text":     "#7A1F1F",
-    "menu-hover":   "#E6EAEE",
+    "amber":        "#D97706",
+    "amber-bg":     "#FFF4DB",
+    "amber-text":   "#8A4B06",
+    "teal":         "#059669",
+    "teal-bg":      "#E6F6EF",
+    "teal-text":    "#047857",
+    "red":          "#DC2626",
+    "red-bg":       "#FDECEC",
+    "red-text":     "#991B1B",
+    "menu-hover":   "#EEF1F6",
 }
 
 DARK_TOKENS = {
-    "bg":           "#0F171D",
-    "surface":      "#1B262E",
-    "steel-100":    "#243139",
-    "steel-200":    "#324150",
-    "steel-400":    "#8496A2",
-    "ink":          "#E7ECEF",
-    "ink-soft":     "#AAB8C2",
-    "navy":         "#4CA3CC",
-    "navy-hover":   "#68B4D8",
-    "navy-on":      "#08151C",
-    "amber":        "#E0983A",
-    "amber-bg":     "#33260F",
-    "amber-text":   "#F2C179",
-    "teal":         "#39B597",
-    "teal-bg":      "#0F2C24",
-    "teal-text":    "#8CE0C8",
-    "red":          "#E07070",
-    "red-bg":       "#331414",
-    "red-text":     "#F2A9A9",
-    "menu-hover":   "#243139",
+    "bg":           "#0B1020",
+    "surface":      "#131A2E",
+    "steel-100":    "#1B2440",
+    "steel-200":    "#27314F",
+    "steel-400":    "#7D88A6",
+    "ink":          "#EAEEF8",
+    "ink-soft":     "#A4AEC8",
+    "navy":         "#7C9CFF",
+    "navy-hover":   "#9AB3FF",
+    "navy-on":      "#0B1020",
+    "amber":        "#F5A524",
+    "amber-bg":     "#2E2210",
+    "amber-text":   "#FFD38A",
+    "teal":         "#34D399",
+    "teal-bg":      "#0E2B22",
+    "teal-text":    "#86EFC5",
+    "red":          "#F87171",
+    "red-bg":       "#331618",
+    "red-text":     "#FCA5A5",
+    "menu-hover":   "#1B2440",
 }
 
 
@@ -75,7 +75,7 @@ def build_theme_css(mode: str) -> str:
     t = DARK_TOKENS if mode == "dark" else LIGHT_TOKENS
     return f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {{
   --steel-50:   {t['bg']};
@@ -101,89 +101,106 @@ def build_theme_css(mode: str) -> str:
 }}
 
 html, body, [class*="css"], .stApp, section[data-testid="stSidebar"] {{
-  font-family: 'Barlow', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }}
 .stApp {{ background: var(--steel-50); color: var(--ink); }}
 
 /* ── Masthead ───────────────────────────────────────────────── */
 .masthead {{
-  display: flex; align-items: baseline; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between;
   gap: 1.5rem; flex-wrap: wrap;
-  border-bottom: 2px solid var(--ink);
-  padding: .2rem 0 .7rem; margin-bottom: 1.4rem;
+  background: var(--surface); border: 1px solid var(--steel-200);
+  border-radius: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.04);
+  padding: 1.15rem 1.4rem; margin: 0 0 1.4rem;
+}}
+.masthead .brand {{ display: flex; align-items: center; gap: .95rem; }}
+.masthead .logo {{
+  width: 46px; height: 46px; border-radius: 12px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--navy); font-size: 1.35rem; line-height: 1;
 }}
 .masthead h1 {{
-  font-size: 1.85rem; font-weight: 700; letter-spacing: -.02em;
-  margin: 0; color: var(--ink); line-height: 1.1;
+  font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em;
+  margin: 0; color: var(--ink); line-height: 1.15; padding: 0;
 }}
-.masthead .sub {{ font-size: .95rem; color: var(--ink-soft); margin: .25rem 0 0; }}
+.masthead .sub {{ font-size: .9rem; color: var(--ink-soft); margin: .2rem 0 0; }}
 .masthead .stamp {{
-  font-family: 'IBM Plex Mono', monospace; font-size: .74rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .74rem;
   color: var(--ink-soft); text-align: right; line-height: 1.6; white-space: nowrap;
+}}
+.masthead .chip {{
+  display: inline-block; background: var(--steel-100); color: var(--ink-soft);
+  border-radius: 999px; padding: .12rem .6rem; font-size: .72rem; font-weight: 600; margin-bottom: .25rem;
 }}
 
 /* ── KPI tiles ──────────────────────────────────────────────── */
 .kpi-row {{ display: flex; gap: .7rem; flex-wrap: wrap; margin-bottom: .4rem; }}
 .kpi {{
   flex: 1 1 165px; background: var(--surface);
-  border: 1px solid var(--steel-200); border-left: 3px solid var(--steel-400);
-  border-radius: 3px; padding: .75rem .9rem .8rem;
+  border: 1px solid var(--steel-200); border-top: 3px solid var(--steel-400);
+  border-radius: 14px; padding: .85rem 1rem .9rem;
+  box-shadow: 0 1px 2px rgba(16,24,40,.05);
 }}
-.kpi .label {{ font-size: .78rem; font-weight: 500; color: var(--ink-soft) !important; margin-bottom: .3rem; }}
+.kpi .label {{ font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft) !important; margin-bottom: .3rem; }}
 .kpi .value {{
-  font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem; font-weight: 500;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.5rem; font-weight: 500;
   color: var(--ink); line-height: 1.1; letter-spacing: -.02em;
 }}
 .kpi .foot {{ font-size: .74rem; color: var(--steel-400) !important; margin-top: .3rem; }}
-.kpi.flag  {{ border-left-color: var(--amber); }}
+.kpi.flag  {{ border-top-color: var(--amber); }}
 .kpi.flag  .value {{ color: var(--amber) !important; }}
-.kpi.clear {{ border-left-color: var(--teal); }}
+.kpi.clear {{ border-top-color: var(--teal); }}
 .kpi.clear .value {{ color: var(--teal) !important; }}
-.kpi.alert {{ border-left-color: var(--red); }}
+.kpi.alert {{ border-top-color: var(--red); }}
 .kpi.alert .value {{ color: var(--red) !important; }}
-.kpi.key   {{ border-left-color: var(--navy); }}
+.kpi.key   {{ border-top-color: var(--navy); }}
 .kpi.key   .value {{ color: var(--navy) !important; }}
 
 /* ── Section headings ───────────────────────────────────────── */
 .sect {{
   font-size: 1.08rem; font-weight: 600; color: var(--ink) !important;
-  margin: 1.5rem 0 .2rem; padding-bottom: .3rem; border-bottom: 1px solid var(--steel-200);
+  margin: 1.7rem 0 .2rem; padding-bottom: 0; border-bottom: none;
 }}
 .sect-note {{ font-size: .86rem; color: var(--ink-soft) !important; margin: .35rem 0 .7rem; }}
 
 /* ── Status pills (sidebar) ─────────────────────────────────── */
 .pill {{
-  display: block; font-size: .82rem; padding: .4rem .6rem;
-  border-radius: 3px; margin-bottom: .35rem; border-left: 3px solid transparent;
+  display: block; font-size: .82rem; padding: .5rem .7rem;
+  border-radius: 10px; margin-bottom: .4rem; border-left: 3px solid transparent;
 }}
 .pill.ok, .pill.ok *     {{ background: var(--teal-bg);  color: var(--teal-text) !important; }}
 .pill.ok                 {{ border-left-color: var(--teal); }}
 .pill.warn, .pill.warn * {{ background: var(--amber-bg); color: var(--amber-text) !important; }}
 .pill.warn                {{ border-left-color: var(--amber); }}
-.pill .mono {{ font-family: 'IBM Plex Mono', monospace; font-size: .76rem; }}
+.pill .mono {{ font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .76rem; }}
 
 /* ── Verdict banner ─────────────────────────────────────────── */
-.verdict {{ border-radius: 3px; padding: .8rem 1rem; margin: .6rem 0; border-left: 3px solid; font-size: .95rem; }}
+.verdict {{ border-radius: 12px; padding: .85rem 1.1rem; margin: .6rem 0; border-left: 3px solid; font-size: .95rem; }}
 .verdict.flag,  .verdict.flag *  {{ background: var(--amber-bg); border-color: var(--amber); color: var(--amber-text) !important; }}
 .verdict.clear, .verdict.clear * {{ background: var(--teal-bg);  border-color: var(--teal);  color: var(--teal-text) !important; }}
 
 /* ── Streamlit widget overrides ─────────────────────────────── */
-.stTabs [data-baseweb="tab-list"] {{ gap: 0; border-bottom: 1px solid var(--steel-200); background: transparent; }}
+.stTabs [data-baseweb="tab-list"] {{
+  gap: .25rem; background: var(--steel-100); border: 1px solid var(--steel-200);
+  border-radius: 12px; padding: .25rem; width: fit-content;
+}}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none !important; }}
 .stTabs [data-baseweb="tab"] {{
-  height: 42px; padding: 0 1.05rem; background: transparent;
-  font-size: .93rem; font-weight: 500; color: var(--ink-soft);
-  border-bottom: 2px solid transparent; border-radius: 0;
+  height: 38px; padding: 0 1.1rem; background: transparent;
+  font-size: .92rem; font-weight: 500; color: var(--ink-soft);
+  border-radius: 9px; border: none;
 }}
 .stTabs [data-baseweb="tab"] * {{ color: inherit !important; }}
 .stTabs [aria-selected="true"] {{
   color: var(--ink) !important; font-weight: 600;
-  border-bottom: 2px solid var(--navy) !important; background: transparent !important;
+  background: var(--surface) !important; box-shadow: 0 1px 3px rgba(16,24,40,.12);
 }}
 
 .stButton > button, .stButton > button * {{ color: var(--ink) !important; }}
 .stButton > button {{
-  border-radius: 3px; font-weight: 600; font-size: .9rem;
-  border: 1px solid var(--steel-200); padding: .45rem 1rem; background: var(--surface);
+  border-radius: 10px; font-weight: 600; font-size: .9rem;
+  border: 1px solid var(--steel-200); padding: .5rem 1.15rem; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16,24,40,.06);
 }}
 .stButton > button[kind="primary"], .stButton > button[kind="primary"] * {{
   background: var(--navy); border-color: var(--navy); color: var(--navy-on) !important;
@@ -197,7 +214,7 @@ section[data-testid="stSidebar"] h2 {{
   border-bottom: 1px solid var(--steel-200); padding-bottom: .35rem;
 }}
 
-[data-testid="stDataFrame"] {{ border: 1px solid var(--steel-200); border-radius: 3px; }}
+[data-testid="stDataFrame"] {{ border: 1px solid var(--steel-200); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,.05); }}
 [data-testid="stDataFrame"] * {{ color: var(--ink); }}
 hr {{ border-color: var(--steel-200); }}
 #MainMenu, footer {{ visibility: hidden; }}
@@ -227,7 +244,7 @@ section[data-testid="stSidebar"] * {{ color: var(--ink); }}
 /* ── Text / number inputs ──────────────────────────────────── */
 .stTextInput input, .stNumberInput input, .stTextArea textarea {{
   color: var(--ink) !important; background: var(--surface) !important;
-  border: 1px solid var(--steel-200) !important; border-radius: 3px;
+  border: 1px solid var(--steel-200) !important; border-radius: 10px;
   -webkit-text-fill-color: var(--ink);
 }}
 .stTextInput input::placeholder, .stTextArea textarea::placeholder {{
@@ -237,7 +254,7 @@ section[data-testid="stSidebar"] * {{ color: var(--ink); }}
 /* ── Select / multiselect — closed control ─────────────────── */
 .stSelectbox [data-baseweb="select"] > div, .stMultiSelect [data-baseweb="select"] > div {{
   background: var(--surface) !important; border: 1px solid var(--steel-200) !important;
-  border-radius: 3px; color: var(--ink) !important;
+  border-radius: 10px; color: var(--ink) !important;
 }}
 .stSelectbox [data-baseweb="select"] *, .stMultiSelect [data-baseweb="select"] * {{ color: var(--ink) !important; }}
 .stSelectbox svg, .stMultiSelect svg {{ fill: var(--ink-soft) !important; }}
@@ -256,7 +273,7 @@ section[data-testid="stSidebar"] * {{ color: var(--ink); }}
 
 /* ── File uploader ──────────────────────────────────────────── */
 [data-testid="stFileUploader"] section {{
-  background: var(--surface) !important; border: 1px dashed var(--steel-200) !important; border-radius: 3px;
+  background: var(--surface) !important; border: 1px dashed var(--steel-200) !important; border-radius: 12px;
 }}
 [data-testid="stFileUploader"] * {{ color: var(--ink) !important; }}
 [data-testid="stFileUploader"] small {{ color: var(--ink-soft) !important; }}
@@ -265,7 +282,7 @@ section[data-testid="stSidebar"] * {{ color: var(--ink); }}
 }}
 
 /* ── Expanders ──────────────────────────────────────────────── */
-[data-testid="stExpander"] {{ background: var(--surface); border: 1px solid var(--steel-200); border-radius: 3px; }}
+[data-testid="stExpander"] {{ background: var(--surface); border: 1px solid var(--steel-200); border-radius: 12px; }}
 [data-testid="stExpander"] summary, [data-testid="stExpander"] summary * {{ color: var(--ink) !important; }}
 
 /* ── Status / spinner / alerts ─────────────────────────────── */
@@ -303,6 +320,19 @@ section[data-testid="stSidebar"] * {{ color: var(--ink); }}
   background: var(--steel-50) !important;
 }}
 
+/* ── Status badges ─────────────────────────────────────────── */
+.badge {{
+  display: inline-block; border-radius: 999px; padding: .15rem .7rem;
+  font-size: .76rem; font-weight: 600; letter-spacing: .01em;
+}}
+.badge.flag  {{ background: var(--amber-bg); color: var(--amber-text) !important; }}
+.badge.alert {{ background: var(--red-bg);   color: var(--red-text) !important; }}
+.badge.clear {{ background: var(--teal-bg);  color: var(--teal-text) !important; }}
+.badge.mute  {{ background: var(--steel-100); color: var(--ink-soft) !important; }}
+.trip-head {{ display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin: .1rem 0 .6rem; }}
+.trip-head .tid {{ font-size: 1.15rem; font-weight: 700; color: var(--ink); }}
+.trip-head .tmeta {{ font-size: .85rem; color: var(--ink-soft); }}
+
 .stApp *:focus-visible {{ outline: 2px solid var(--navy) !important; outline-offset: 2px; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; animation: none !important; }} }}
 </style>
@@ -338,9 +368,11 @@ st.markdown(build_theme_css(_theme_mode), unsafe_allow_html=True)
 
 st.markdown(
     '<div class="masthead">'
+    '<div class="brand"><div class="logo">🛡️</div>'
     '<div><h1>Fleet Security — Depot Control</h1>'
-    '<p class="sub">Anomalous driver behaviour detection from GPS telemetry</p></div>'
-    f'<div class="stamp">LightGBM + XGBoost ensemble<br>Session {datetime.now().strftime("%d %b %Y · %H:%M")}</div>'
+    '<p class="sub">Anomalous driver behaviour detection from GPS telemetry</p></div></div>'
+    '<div class="stamp"><span class="chip">LightGBM + XGBoost ensemble</span><br>'
+    f'Session {datetime.now().strftime("%d %b %Y · %H:%M")}</div>'
     '</div>',
     unsafe_allow_html=True
 )
@@ -770,6 +802,20 @@ def run_full_pipeline(uploaded_files):
 FUEL_DROP_MARK_L  = 1.0   # a stationary fuel drop of at least this many litres gets a marker
 STOP_MIN_MINUTES  = 3     # stationary stretches at least this long get a marker
 
+# "Low activity": a model-flagged trip that barely moved and barely used fuel
+LOW_ACTIVITY_KM   = 0.1   # under this distance (km) ...
+LOW_ACTIVITY_L    = 0.5   # ... and under this stationary fuel drop (L)
+
+
+def largest_stationary_drops(points):
+    """Largest single fuel drop (litres) while stationary, per trip_id.
+       Returns {} when GPS/fuel points are not available (CSV mode)."""
+    if points is None or len(points) == 0 or 'fuel_delta' not in points.columns:
+        return {}
+    p = points[pd.to_numeric(points['speed'], errors='coerce').fillna(0) == 0]
+    drop = (-pd.to_numeric(p['fuel_delta'], errors='coerce').fillna(0)).clip(lower=0)
+    return drop.groupby(p['trip_id']).max().to_dict()
+
 
 def route_view_data(pts):
     """Turn one trip's GPS points into the pieces the map draws.
@@ -875,8 +921,8 @@ def render_route_view(trip_id):
         return pdk.Layer(
             "ScatterplotLayer", data=df,
             get_position='[lon, lat]', get_fill_color='color', get_radius='radius',
-            radius_min_pixels=7, radius_max_pixels=22,
-            stroked=True, get_line_color=[255, 255, 255], line_width_min_pixels=2,
+            radius_min_pixels=4, radius_max_pixels=9,
+            stroked=True, get_line_color=[255, 255, 255], line_width_min_pixels=1,
             pickable=True,
         )
 
@@ -891,18 +937,19 @@ def render_route_view(trip_id):
     layers.append(dots(data['end']))
 
     dark = st.session_state.get('dark_mode', True)
-    st.pydeck_chart(
-        pdk.Deck(
-            layers=layers,
-            initial_view_state=pdk.ViewState(
-                latitude=data['center_lat'], longitude=data['center_lon'],
-                zoom=data['zoom'], pitch=0),
-            map_provider="carto",
-            map_style="dark" if dark else "light",
-            tooltip={"text": "{label}"},
-        ),
-        use_container_width=True,
+    deck = pdk.Deck(
+        layers=layers,
+        initial_view_state=pdk.ViewState(
+            latitude=data['center_lat'], longitude=data['center_lon'],
+            zoom=data['zoom'], pitch=0),
+        map_provider="carto",
+        map_style="dark" if dark else "light",
+        tooltip={"text": "{label}"},
     )
+    try:
+        st.pydeck_chart(deck, use_container_width=True, height=520)
+    except TypeError:   # older Streamlit without the height option
+        st.pydeck_chart(deck, use_container_width=True)
     st.caption(
         f"Route of {trip_id}: {data['n_points']:,} GPS points, "
         f"{len(data['stops'])} stop(s) of {STOP_MIN_MINUTES}+ min, "
@@ -1137,9 +1184,49 @@ with tab1:
 
     # ── Results Table ─────────────────────────────────────────────────
     if 'audit_results' in st.session_state:
-        res_df    = st.session_state['audit_results']
-        anomalies = res_df[res_df['Detection'] == 1]
-        normal    = res_df[res_df['Detection'] == 0]
+        res_df    = st.session_state['audit_results'].copy()
+        res_df['is_parked'] = False
+
+        # Parked stretches are not scored, but they still get the fuel-drop check
+        _parked_rows = st.session_state.get('parked_df')
+        if _parked_rows is not None and len(_parked_rows) > 0:
+            _pk = _parked_rows.copy()
+            _pk['Detection'] = 0
+            _pk['Confidence'] = np.nan
+            _pk['Online model (%)'] = np.nan
+            _pk['is_parked'] = True
+            res_df = pd.concat([res_df, _pk], ignore_index=True)
+
+        # Operator-set alert: largest SINGLE fuel drop while the vehicle is stopped
+        fuel_alert_L = st.sidebar.number_input(
+            "Stationary fuel-drop alert (L)", min_value=0.5, max_value=500.0,
+            value=5.0, step=0.5,
+            help="A trip is alerted when one fuel drop of at least this size happens while "
+                 "the vehicle is stationary. Needs the raw JSON upload mode.")
+        _drops = largest_stationary_drops(st.session_state.get('trip_points'))
+        # round to 2 decimals; "+ 0.0" turns a negative zero into 0.00
+        res_df['Largest single drop (L)'] = res_df['trip_id'].map(_drops).astype(float).round(2) + 0.0
+        is_alert = res_df['Largest single drop (L)'].fillna(0) >= fuel_alert_L
+        is_low = ((res_df['Detection'] == 1)
+                  & (res_df['total_km'].fillna(0) < LOW_ACTIVITY_KM)
+                  & (res_df['suspicious_fuel_drop_L'].fillna(0) < LOW_ACTIVITY_L)
+                  & ~is_alert)
+        res_df['is_alert'] = is_alert
+        res_df['is_low']   = is_low
+
+        # Status shown in the table (before any operator verdict)
+        _status = np.where(res_df['Detection'] == 1, 'Flagged', 'Cleared')
+        _status = np.where(is_low, 'Low activity', _status)
+        _status = np.where(res_df['is_parked'], 'Parked', _status)
+        _status = np.where(is_alert & (res_df['Detection'] == 0), 'Fuel alert', _status)
+        res_df['Status_'] = _status
+
+        # Needs operator review: model-flagged (but not low activity) or fuel alert
+        res_df['needs_review'] = ((res_df['Detection'] == 1) & ~is_low) | is_alert
+        anomalies = res_df[res_df['needs_review']]
+        normal    = res_df[(res_df['Detection'] == 0) & ~is_alert & ~res_df['is_parked']]
+        n_low     = int(is_low.sum())
+        n_scored  = int((~res_df['is_parked']).sum())   # real trips only (parked not counted)
 
         if 'reviewed_trips' not in st.session_state:
             st.session_state['reviewed_trips'] = {}   # trip_id -> verdict label
@@ -1147,13 +1234,14 @@ with tab1:
 
         pending = anomalies[~anomalies['trip_id'].isin(reviewed.keys())]
 
-        rate = len(anomalies) / len(res_df) * 100
+        rate = int((~anomalies['is_parked']).sum()) / max(n_scored, 1) * 100
 
         section("Audit result")
         kpi_row([
             ("Awaiting review", f"{len(pending):,}", "trips", "flag" if len(pending) else "clear"),
             ("Reviewed",        f"{len(reviewed):,}", "trips", ""),
             ("Cleared",         f"{len(normal):,}",   "trips", "clear"),
+            ("Low activity",    f"{n_low:,}",         "flagged, barely moved", ""),
             ("Flag rate",       f"{rate:.1f}%",       "of all trips", ""),
         ])
 
@@ -1174,32 +1262,29 @@ with tab1:
         _parked = st.session_state.get('parked_excluded', 0)
         if _parked:
             st.caption(f"{_parked} parked stretch(es) are listed as 'Parked'. They are not trips, "
-                       "so they are not scored and are not counted in the flag rate.")
+                       "so they are not scored and are not counted in the flag rate. A parked "
+                       "stretch with one large fuel drop is shown as 'Fuel alert' and queued for review.")
         st.caption("Status uses the batch ensemble at the tuned threshold. The online model score "
                    "is a second opinion that updates as you record verdicts; it does not change the status.")
+        st.caption(f"Low activity: flagged by the model but under {LOW_ACTIVITY_KM:g} km and under "
+                   f"{LOW_ACTIVITY_L:g} L of stationary fuel drop, so it is not queued for review. "
+                   f"Fuel alert: one stationary fuel drop of {fuel_alert_L:g} L or more "
+                   "(change it in the sidebar).")
 
         display_cols = ['trip_id', 'vehicle_id', 'start_time',
                         'total_km', 'speed_max', 'suspicious_fuel_drop_L',
+                        'Largest single drop (L)',
                         'Confidence', 'Online model (%)', 'Detection']
         disp = res_df[[c for c in display_cols if c in res_df.columns]].copy()
-        disp = disp.sort_values('Detection', ascending=False)
-        disp['Detection'] = disp['Detection'].map({0: "Cleared", 1: "Flagged"})
+        disp['Detection'] = res_df['Status_']
+        _order = {'Flagged': 0, 'Fuel alert': 1, 'Low activity': 2, 'Cleared': 3, 'Parked': 4}
+        disp = disp.sort_values('Detection', key=lambda s: s.map(_order))
         # Reviewed trips show their actual verdict instead of the raw model flag
         disp['Detection'] = disp.apply(
             lambda r: ("Confirmed" if reviewed.get(r['trip_id']) == "Confirmed incident"
                        else "Dismissed") if r['trip_id'] in reviewed else r['Detection'],
             axis=1
         )
-        # Parked stretches: shown at the bottom, unscored
-        parked_df = st.session_state.get('parked_df')
-        if parked_df is not None and len(parked_df) > 0:
-            pk = parked_df[[c for c in display_cols
-                            if c in parked_df.columns and c not in ('Confidence', 'Online model (%)', 'Detection')]].copy()
-            pk['Confidence'] = np.nan
-            pk['Online model (%)'] = np.nan
-            pk['Detection'] = "Parked"
-            disp = pd.concat([disp, pk], ignore_index=True)
-
         disp = disp.rename(columns={
             'trip_id':                'Trip',
             'vehicle_id':             'Vehicle',
@@ -1207,22 +1292,29 @@ with tab1:
             'total_km':               'Distance (km)',
             'speed_max':              'Peak speed (km/h)',
             'suspicious_fuel_drop_L': 'Stationary fuel drop (L)',
+            'Largest single drop (L)': 'Largest single drop (L)',
             'Confidence':             'Anomaly confidence (%)',
             'Online model (%)':       'Online model score (%)',
             'Detection':              'Status',
         })
 
         def mark_status(col):
-            colors = {
-                'Flagged':   '#C97A0A',
-                'Confirmed': '#A32E2E',
-                'Dismissed': '#0E7C66',
-                'Cleared':   '#0E7C66',
-                'Parked':    '#7A8794',
+            # Status cells are tinted like badges, using the current theme's tokens
+            t = DARK_TOKENS if st.session_state.get("dark_mode", True) else LIGHT_TOKENS
+            tint = {
+                'Flagged':      (t['amber-bg'],  t['amber-text']),
+                'Fuel alert':   (t['red-bg'],    t['red-text']),
+                'Confirmed':    (t['red-bg'],    t['red-text']),
+                'Dismissed':    (t['teal-bg'],   t['teal-text']),
+                'Cleared':      (t['teal-bg'],   t['teal-text']),
+                'Low activity': (t['steel-100'], t['ink-soft']),
+                'Parked':       (t['steel-100'], t['ink-soft']),
             }
-            return [f'color: {colors.get(v, "inherit")}; font-weight: 600'
-                    if v in ('Flagged', 'Confirmed') else f'color: {colors.get(v, "inherit")}'
-                    for v in col]
+            out = []
+            for v in col:
+                bg, fg = tint.get(v, ('transparent', t['ink']))
+                out.append(f'background-color: {bg}; color: {fg}; font-weight: 600')
+            return out
 
         st.dataframe(
             disp.style.apply(mark_status, subset=['Status']),
@@ -1236,77 +1328,95 @@ with tab1:
                     "straight into the online model — no retraining required. Once you "
                     "record a verdict, that trip drops off this list.")
 
-            selected_trip = st.selectbox(
-                "Trip under review",
-                pending['trip_id'].tolist()
-            )
+            left_col, right_col = st.columns([5, 7], gap="large")
+            with left_col:
+                selected_trip = st.selectbox(
+                    "Trip under review",
+                    pending['trip_id'].tolist()
+                )
 
-            details = pending[pending['trip_id'] == selected_trip].iloc[0]
+                details = pending[pending['trip_id'] == selected_trip].iloc[0]
 
-            start_hr = int(details.get('start_hour', 0))
-            kpi_row([
-                ("Stationary fuel drop", f"{details.get('suspicious_fuel_drop_L', 0):.2f}", "litres", "flag"),
-                ("Peak speed",           f"{details.get('speed_max', 0):.0f}", "km/h", ""),
-                ("Idle time",            f"{details.get('idle_time_s', 0)/60:.0f}", "minutes", ""),
-                ("Departed",             f"{start_hr:02d}:00",
-                 "outside operating hours" if (start_hr < 6 or start_hr >= 22) else "within operating hours",
-                 "flag" if (start_hr < 6 or start_hr >= 22) else ""),
-            ])
+                _st = str(details.get('Status_', 'Flagged'))
+                _cls = 'alert' if _st == 'Fuel alert' else 'flag'
+                _conf = details.get('Confidence')
+                _conf_txt = f" · {_conf:.1f}% confidence" if pd.notna(_conf) else " · not scored (parked)"
+                st.markdown(
+                    f'<div class="trip-head"><span class="tid">{selected_trip}</span>'
+                    f'<span class="badge {_cls}">{_st}</span>'
+                    f'<span class="tmeta">Vehicle {details.get("vehicle_id", "")} · '
+                    f'{details.get("start_time", "")}{_conf_txt}</span></div>',
+                    unsafe_allow_html=True)
 
-            render_route_view(selected_trip)
+                start_hr = int(details.get('start_hour', 0))
+                kpi_row([
+                    ("Stationary fuel drop", f"{details.get('suspicious_fuel_drop_L', 0):.2f}", "litres", "flag"),
+                    ("Peak speed",           f"{details.get('speed_max', 0):.0f}", "km/h", ""),
+                    ("Idle time",            f"{details.get('idle_time_s', 0)/60:.0f}", "minutes", ""),
+                    ("Departed",             f"{start_hr:02d}:00",
+                     "outside operating hours" if (start_hr < 6 or start_hr >= 22) else "within operating hours",
+                     "flag" if (start_hr < 6 or start_hr >= 22) else ""),
+                ])
 
-            action = st.radio(
-                "Verdict",
-                ["Not yet reviewed",
-                 "Confirmed incident",
-                 "Authorised — dismiss flag"],
-                horizontal=True
-            )
+                action = st.radio(
+                    "Verdict",
+                    ["Not yet reviewed",
+                     "Confirmed incident",
+                     "Authorised — dismiss flag"],
+                    horizontal=True
+                )
 
-            if st.button("Record verdict", type="primary"):
-                if "Not yet" in action:
-                    st.warning("Choose a verdict before recording.")
-                else:
-                    true_label = 1 if "Confirmed incident" in action else 0
-
-                    # Ensure logs/ folder exists
-                    os.makedirs(LOGS_DIR, exist_ok=True)
-
-                    feedback_entry = {
-                        'timestamp' : datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                        'trip_id'   : selected_trip,
-                        'vehicle_id': details.get('vehicle_id', ''),
-                        'decision'  : action,
-                        'true_label': true_label,
-                        'fuel_drop' : details.get('suspicious_fuel_drop_L', 0),
-                        'speed_max' : details.get('speed_max', 0),
-                    }
-                    fb_new = pd.DataFrame([feedback_entry])
-                    if os.path.exists(FEEDBACK_LOG):
-                        fb_new.to_csv(FEEDBACK_LOG, mode='a', header=False, index=False)
+                if st.button("Record verdict", type="primary"):
+                    if "Not yet" in action:
+                        st.warning("Choose a verdict before recording.")
                     else:
-                        fb_new.to_csv(FEEDBACK_LOG, index=False)
+                        true_label = 1 if "Confirmed incident" in action else 0
 
-                    if online_model is not None and feature_cols is not None:
-                        trip_row = pending[pending['trip_id'] == selected_trip]
-                        xi = trip_row[feature_cols].fillna(0).iloc[0].to_dict()
-                        online_model.learn_one(xi, true_label)
-                        joblib.dump(online_model, ONLINE_MODEL_PATH)
-                        online_updated = True
-                    else:
-                        online_updated = False
+                        # Ensure logs/ folder exists
+                        os.makedirs(LOGS_DIR, exist_ok=True)
 
-                    # Mark this trip as reviewed so it drops out of the pending list
-                    st.session_state['reviewed_trips'][selected_trip] = action
+                        feedback_entry = {
+                            'timestamp' : datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                            'trip_id'   : selected_trip,
+                            'vehicle_id': details.get('vehicle_id', ''),
+                            'decision'  : action,
+                            'true_label': true_label,
+                            'fuel_drop' : details.get('suspicious_fuel_drop_L', 0),
+                            'speed_max' : details.get('speed_max', 0),
+                        }
+                        fb_new = pd.DataFrame([feedback_entry])
+                        if os.path.exists(FEEDBACK_LOG):
+                            fb_new.to_csv(FEEDBACK_LOG, mode='a', header=False, index=False)
+                        else:
+                            fb_new.to_csv(FEEDBACK_LOG, index=False)
 
-                    if online_updated:
-                        st.toast(f"Verdict recorded for {selected_trip} — online model updated.",
-                                 icon="✅")
-                    else:
-                        st.toast(f"Verdict recorded for {selected_trip} — online model not "
-                                 "loaded, saved to log only.", icon="⚠️")
+                        # Parked stretches were never in the training data, so they are
+                        # logged but the online model does not learn from them.
+                        _is_parked = bool(details.get('is_parked', False))
+                        if online_model is not None and feature_cols is not None and not _is_parked:
+                            trip_row = pending[pending['trip_id'] == selected_trip]
+                            xi = trip_row[feature_cols].fillna(0).iloc[0].to_dict()
+                            online_model.learn_one(xi, true_label)
+                            joblib.dump(online_model, ONLINE_MODEL_PATH)
+                            online_updated = True
+                        else:
+                            online_updated = False
 
-                    st.rerun()
+                        # Mark this trip as reviewed so it drops out of the pending list
+                        st.session_state['reviewed_trips'][selected_trip] = action
+
+                        if online_updated:
+                            st.toast(f"Verdict recorded for {selected_trip} — online model updated.",
+                                     icon="✅")
+                        else:
+                            _why = ("parked stretch, online model not updated" if _is_parked
+                                    else "online model not loaded")
+                            st.toast(f"Verdict recorded for {selected_trip} — {_why}, saved to log only.",
+                                     icon="⚠️")
+
+                        st.rerun()
+            with right_col:
+                render_route_view(selected_trip)
 
 # ══════════════════════════════════════════════════════════════════════
 # TAB 2 — Security Analytics
@@ -1389,7 +1499,7 @@ with tab2:
 
     st.altair_chart(
         (line + deploy).properties(height=320).configure_view(strokeOpacity=0)
-                       .configure(font="Barlow", background="#FFFFFF", padding=18),
+                       .configure(font="Inter", background="#FFFFFF", padding=18),
         use_container_width=True,
     )
 
