@@ -1,0 +1,17 @@
+# Core (needed now)
+numpy
+pandas
+joblib
+scikit-learn
+lightgbm
+xgboost
+river
+
+# API (Flow 2)
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Tests
+pytest
+httpx
